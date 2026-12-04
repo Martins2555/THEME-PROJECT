@@ -1,9 +1,8 @@
 package com.example.depthclock
 
-import android.app.WallpaperManager
+import android.app.KeyguardManager
 import android.content.*
 import android.graphics.*
-import android.os.Build
 import android.service.wallpaper.WallpaperService
 import android.text.format.DateFormat
 import android.view.SurfaceHolder
@@ -40,6 +39,9 @@ class DepthWallpaperService : WallpaperService() {
                 addAction(Intent.ACTION_TIME_TICK)
                 addAction(Intent.ACTION_TIME_CHANGED)
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                addAction(Intent.ACTION_USER_PRESENT)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
             })
         }
 
@@ -71,11 +73,12 @@ class DepthWallpaperService : WallpaperService() {
             }
         }
 
-        // Clock only on the lock screen (Android 14+). Older versions: show it everywhere.
+        // Clock only while the phone is locked (so it never shows on the home screen),
+        // unless "Show clock on home screen" is switched on in the app.
         private fun showClock(): Boolean {
-            if (isPreview || Build.VERSION.SDK_INT < 34) return true
-            val f = wallpaperFlags
-            return f == 0 || (f and WallpaperManager.FLAG_LOCK) != 0
+            if (isPreview || prefs.getBoolean("home", false)) return true
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+            return km.isKeyguardLocked
         }
 
         private fun cover(c: Canvas, b: Bitmap) {

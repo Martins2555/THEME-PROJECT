@@ -40,6 +40,12 @@ class MainActivity : Activity() {
         button("Change clock colour") {
             prefs.edit().putInt("col", (prefs.getInt("col", 0) + 1) % CLOCK_COLORS.size).apply()
         }
+        root.addView(Switch(this).apply {
+            text = "Show clock on home screen"
+            setPadding(0, 32, 0, 32)
+            isChecked = prefs.getBoolean("home", false)
+            setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("home", on).apply() }
+        })
         button("Set as wallpaper") {
             startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
                 WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
