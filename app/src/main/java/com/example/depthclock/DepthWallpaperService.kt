@@ -72,8 +72,11 @@ class DepthWallpaperService : WallpaperService() {
         }
 
         // Clock only on the lock screen (Android 14+). Older versions: show it everywhere.
-        private fun showClock(): Boolean =
-            if (Build.VERSION.SDK_INT >= 34) (wallpaperFlags and WallpaperManager.FLAG_LOCK) != 0 else true
+        private fun showClock(): Boolean {
+            if (isPreview || Build.VERSION.SDK_INT < 34) return true
+            val f = wallpaperFlags
+            return f == 0 || (f and WallpaperManager.FLAG_LOCK) != 0
+        }
 
         private fun cover(c: Canvas, b: Bitmap) {
             val s = maxOf(c.width / b.width.toFloat(), c.height / b.height.toFloat())
